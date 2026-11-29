@@ -97,6 +97,7 @@ export const getFixtures = (base: string): Fixtures => {
 	const findFn = (name: string): string => {
 		const fixturePath = find.up(path.join("fixtures", name), {
 			cwd: baseDir,
+			// oxlint-disable-next-line no-undefined
 			last: rootDir ?? undefined,
 		})
 		if (fixturePath == null) {

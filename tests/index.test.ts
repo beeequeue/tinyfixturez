@@ -130,6 +130,7 @@ describe(".dispose()", () => {
 	})
 
 	// crashes before runtime in Node <24 so we can't uncomment this :(
+	// oxlint-disable-next-line vitest/no-commented-out-tests
 	// it("gets called when a `using` variable exits scope", () => {
 	// 	let fixturePath: string
 	// 	{

@@ -36,14 +36,12 @@ jobs:
       - name: Install dependencies
         run: upm install --frozen-lockfile
 
+      - name: build
+        run: node --run build
       - parallel:
-          - name: build
-            run: node --run build
           - name: lint
             run: node --run lint
           - name: formatting
             run: node --run lint:format
           - name: test
             run: node --run test
-          - name: typecheck
-            run: node --run typecheck

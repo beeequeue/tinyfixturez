@@ -14,7 +14,7 @@
         "@tsconfig/node22": "22.0.7",
         "@tsconfig/strictest": "2.0.9",
         "@types/node": "26.6.11",
-        "empathic": "2.0.0",
+        "empathic": "2.1.0",
         "lint-staged": "17.6.3",
         "oxfmt": "0.80.0",
         "oxlint": "1.95.0",
@@ -33,7 +33,7 @@
       "@tsconfig/node22": "22.0.7",
       "@tsconfig/strictest": "2.0.9",
       "@types/node": "26.6.11",
-      "empathic": "2.0.0",
+      "empathic": "2.1.0",
       "lint-staged": "17.6.3",
       "oxfmt": "0.80.0",
       "oxlint": "1.95.0",
@@ -1105,9 +1105,6 @@
       "peers": {
         "oxc-resolver": "optional"
       }
-    },
-    "empathic@2.0.0": {
-      "integrity": "sha512-i6UzDscO/XfAcNYD75CfICkmfLedpyPDdozrLMmQc5ORaQcdMoc21OnlEylMIqI7U8eniKrPMxxtj8k0vhmJhA=="
     },
     "empathic@2.1.0": {
       "integrity": "sha512-AnfC1ATldl49/cvZdLPDjBfrRNwbDO05aibiOtzQu3qtlbJtomNLhF30HEtn/7iBz50dlMECqATo3fG0LrdEgw=="

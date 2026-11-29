@@ -1,17 +1,17 @@
 import os from "node:os"
 
 import path from "pathe"
-import { expect, type Matcher, type MatcherState } from "vitest"
+import { expect, type Matcher } from "vitest"
 
 export const relativeToCwd = (input: string): string => path.relative(process.cwd(), input)
 
 declare module "vitest" {
-	interface Matchers<T = any> {
-		toBeInsideOsTempDir: () => void
+	interface Matchers<R> {
+		toBeInsideOsTempDir: () => R
 	}
 }
 
-const toBeInsideOsTempDir: Matcher<MatcherState> = function (received) {
+const toBeInsideOsTempDir: Matcher = function (received: string) {
 	if (!path.isAbsolute(received)) {
 		return {
 			pass: false,
@@ -25,9 +25,9 @@ const toBeInsideOsTempDir: Matcher<MatcherState> = function (received) {
 	const isInside = normalizedPath.startsWith(tempDirPath)
 
 	return {
-		pass: this.isNot ? !isInside : isInside,
+		pass: isInside,
 		message: () =>
-			`Expected ${this.isNot ? "not " : ""}"${received}" to be inside the OS's temp dir "${tempDirPath}".`,
+			`Expected "${received}" ${this.isNot ? "not " : ""}to be inside the OS's temp dir "${tempDirPath}".`,
 		actual: normalizedPath,
 		expected: path.join(tempDirPath, "**"),
 	}
