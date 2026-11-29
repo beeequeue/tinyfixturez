@@ -1,59 +1,58 @@
 {
 	"name": "tinyfixturez",
-	"description": "A tiny library for building and using file fixtures in tests",
-	"type": "module",
 	"version": "0.0.5",
+	"description": "A tiny library for building and using file fixtures in tests",
 	"license": "MIT",
 	"author": "BeeeQueue <adam@haglund.dev>",
 	"repository": "beeequeue/tinyfixturez",
-	"packageManager": "pnpm@11.0.3",
-	"engines": {
-		"node": ">=20.19"
-	},
 	"files": [
 		"dist"
 	],
+	"type": "module",
 	"exports": {
 		".": "./dist/index.mjs",
 		"./package.json": "./package.json"
+	},
+	"scripts": {
+		"build": "tsdown",
+		"lint": "oxlint",
+		"lint:format": "oxfmt --check",
+		"test": "vitest",
+		"typecheck": "tsrs --noEmit",
+		"version-packages": "changeset version && oxfmt --write",
+		"release": "node --run build && changeset publish",
+		"lint-staged:setup": "node --run lint-staged:setup:1 && node --run lint-staged:setup:2",
+		"lint-staged:setup:1": "git config set hook.\"lint-staged\".event pre-commit",
+		"lint-staged:setup:2": "git config set hook.\"lint-staged\".command \"node node_modules/lint-staged/bin/lint-staged.js\""
+	},
+	"dependencies": {
+		"when-exit": "^2.1.5"
+	},
+	"devDependencies": {
+		"@changesets/changelog-github": "2.0.0",
+		"@changesets/cli": "3.1.0",
+		"@e18e/eslint-plugin": "0.8.1",
+		"@tsconfig/node22": "22.0.7",
+		"@tsconfig/strictest": "2.0.9",
+		"@types/node": "26.6.11",
+		"empathic": "2.0.0",
+		"lint-staged": "17.6.3",
+		"oxfmt": "0.80.0",
+		"oxlint": "1.95.0",
+		"oxlint-tsgolint": "7.0.2009",
+		"pathe": "2.0.3",
+		"publint": "0.3.25",
+		"tsdown": "0.23.7",
+		"tsrs": "7.1.0-beta.tsrs5",
+		"vitest": "5.1.2"
 	},
 	"lint-staged": {
 		"*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,json5,yaml,yml,css,scss,md}": [
 			"oxfmt --write --no-error-on-unmatched-pattern"
 		]
 	},
-	"simple-git-hooks": {
-		"pre-commit": "./node_modules/.bin/lint-staged"
-	},
-	"scripts": {
-		"build": "tsdown",
-		"lint": "eslint --flag unstable_native_nodejs_ts_config",
-		"lint:format": "oxfmt --check",
-		"test": "vitest",
-		"typecheck": "tsgo --noEmit",
-		"version-packages": "changeset version && oxfmt --write",
-		"release": "node --run build && changeset publish"
-	},
-	"dependencies": {
-		"when-exit": "^2.1.5"
-	},
-	"devDependencies": {
-		"@antfu/eslint-config": "8.2.0",
-		"@changesets/changelog-github": "1.0.0-next.2",
-		"@changesets/cli": "3.0.0-next.2",
-		"@tsconfig/node22": "22.0.5",
-		"@tsconfig/strictest": "2.0.8",
-		"@types/node": "25.6.0",
-		"@typescript/native-preview": "7.0.0-dev.20260501.1",
-		"empathic": "2.0.0",
-		"eslint": "10.3.0",
-		"lint-staged": "16.4.0",
-		"oxfmt": "0.47.0",
-		"pathe": "2.0.3",
-		"publint": "0.3.18",
-		"simple-git-hooks": "2.13.1",
-		"tsdown": "0.22.0-beta.3",
-		"vitest": "4.1.5"
+	"engines": {
+		"node": ">=22.11"
 	},
 	"inlinedDependencies": {
 		"empathic": "2.0.0"

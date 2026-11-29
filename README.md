@@ -46,8 +46,10 @@ console.log(tempDir) // /tmp/tinyfixturez-1234567890abcdef
 
 // src/foo/bar.test.ts
 import { readFileSync } from "node:fs"
+
 import { getFixtures } from "tinyfixturez"
 import { expect, it } from "vitest"
+
 import { fn } from "./bar.ts"
 
 // all temporary directories are cleaned up on process exit

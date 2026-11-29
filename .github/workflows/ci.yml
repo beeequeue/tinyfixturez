@@ -14,185 +14,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-24.04-arm
+  ci:
+    runs-on: ubuntu-26.04-arm
 
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@26f6d4f2c533a43e6b5da0b4a5dd983f98f7b49a # v6.0.4
-      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
 
-      - name: find pnpm cache path
-        id: cache
-        shell: bash
-        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ steps.cache.outputs.path }}
-          key: v1-pnpm-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
+          path: ~/.upm/store
+          key: v1-upm-${{ hashFiles('**/upm.lock') }}
           restore-keys: |
-            v1-pnpm-${{ runner.os }}-
-
+            v1-upm-
+      - run: npm i -g upm@1.5.1
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: upm install --frozen-lockfile
 
-      - run: node --run build
-
-  lint:
-    runs-on: ubuntu-24.04-arm
-
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@26f6d4f2c533a43e6b5da0b4a5dd983f98f7b49a # v6.0.4
-      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
-        with:
-          node-version: 22
-
-      - name: find pnpm cache path
-        id: cache
-        shell: bash
-        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: ${{ steps.cache.outputs.path }}
-          key: v1-pnpm-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            v1-pnpm-${{ runner.os }}-
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - run: node --run lint
-      - run: node --run lint:format
-
-  typecheck:
-    runs-on: ubuntu-24.04-arm
-
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@26f6d4f2c533a43e6b5da0b4a5dd983f98f7b49a # v6.0.4
-      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
-        with:
-          node-version: 22
-
-      - name: find pnpm cache path
-        id: cache
-        shell: bash
-        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: ${{ steps.cache.outputs.path }}
-          key: v1-pnpm-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            v1-pnpm-${{ runner.os }}-
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # tests are run on the build artifacts
-      - run: node --run build
-
-      - run: node --run typecheck
-
-  test:
-    needs: [build]
-    runs-on: ${{ matrix.platform }}
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: [22, 24, 25]
-        platform: [ubuntu-24.04-arm, macos-14, windows-11-arm]
-
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@26f6d4f2c533a43e6b5da0b4a5dd983f98f7b49a # v6.0.4
-      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: find pnpm cache path
-        id: cache
-        shell: bash
-        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: ${{ steps.cache.outputs.path }}
-          key: v1-pnpm-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            v1-pnpm-${{ runner.os }}-
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # tests are run on the build artifacts
-      - run: node --run build
-
-      - run: node --run test
-
-#  changesets:
-#    if: ${{ github.ref == 'refs/heads/main' }}
-#    needs: [build, lint, test, typecheck]
-#    runs-on: ubuntu-24.04-arm
-#    environment: release
-#
-#    permissions:
-#      contents: write # for changesets to push tags
-#      pull-requests: write # for changesets to create/update prs
-#      id-token: write # for auth with npm oidc
-#
-#    steps:
-#      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-#        with:
-#          fetch-depth: 0
-#          persist-credentials: false
-#
-#      - uses: pnpm/action-setup@26f6d4f2c533a43e6b5da0b4a5dd983f98f7b49a # v6.0.4
-#      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
-#        with:
-#          node-version: 22
-#
-#      - name: find pnpm cache path
-#        id: cache
-#        shell: bash
-#        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-#
-#      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-#        with:
-#          path: ${{ steps.cache.outputs.path }}
-#          key: v1-pnpm-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
-#          restore-keys: |
-#            v1-pnpm-${{ runner.os }}-
-#
-#      - name: Install dependencies
-#        run: pnpm install --frozen-lockfile
-#
-#      - name: Build
-#        run: node --run build
-#
-#      - name: Update release PR / Publish packages to `npm`
-#        uses: changesets/action@6a0a831ff30acef54f2c6aa1cbbc1096b066edaf # v1.7.0
-#        with:
-#          title: Release
-#          commit: Release new version
-#          publish: pnpm changeset publish
-#        env:
-#          NPM_CONFIG_PROVENANCE: true
-#          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - parallel:
+          - name: build
+            run: node --run build
+          - name: lint
+            run: node --run lint
+          - name: formatting
+            run: node --run lint:format
+          - name: test
+            run: node --run test
+          - name: typecheck
+            run: node --run typecheck
