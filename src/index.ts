@@ -70,14 +70,7 @@ export type Fixtures = {
 	cleanup: () => void
 }
 
-/**
- * Creates a Fixtures instance
- */
-export const getFixtures = (base: string): Fixtures => {
-	const baseIsFile = fs.statSync(base).isFile()
-	const baseDir = path.resolve(baseIsFile ? path.dirname(base) : base)
-	const rootDir = findPotentialRootDir() // TODO: option
-
+const createTempHelpers = () => {
 	let cleanedUp = false // TODO: disable cleanup option
 	const knownDirs = new Set<string>()
 	const dispose = (): void => {
@@ -94,33 +87,10 @@ export const getFixtures = (base: string): Fixtures => {
 	// TODO: skip this if in Vitest context mode?
 	whenExit(() => dispose())
 
-	const findFn = (name: string): string => {
-		const fixturePath = find.up(path.join("fixtures", name), {
-			cwd: baseDir,
-			// oxlint-disable-next-line no-undefined
-			last: rootDir ?? undefined,
-		})
-		if (fixturePath == null) {
-			throw new Error(`Could not find fixture "${name}"`)
-		}
-
-		return fixturePath
-	}
-
 	const temp = (): string => {
 		const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "tinyfixturez-"))
 		knownDirs.add(tempDir)
 		return tempDir
-	}
-
-	const copy = (name: string): string => {
-		const fixturePath = findFn(name)
-		const tempDir = temp()
-
-		const targetPath = path.join(tempDir, name)
-		fs.cpSync(fixturePath, targetPath, { recursive: true })
-
-		return targetPath
 	}
 
 	const build = (input: Record<string, BuildFileContent>): string => {
@@ -136,6 +106,51 @@ export const getFixtures = (base: string): Fixtures => {
 			fs.writeFileSync(targetPath, content)
 		}
 		return tempDir
+	}
+
+	return { temp, build, dispose }
+}
+
+let standaloneHelpers: ReturnType<typeof createTempHelpers> | undefined
+const getStandaloneHelpers = () => (standaloneHelpers ??= createTempHelpers())
+
+/** Creates a temporary directory that is removed on process exit. */
+export const newTempDir = (): string => getStandaloneHelpers().temp()
+
+/** Builds a temporary directory with the given files and removes it on process exit. */
+export const buildTempDir = (input: Record<string, BuildFileContent>): string =>
+	getStandaloneHelpers().build(input)
+
+/**
+ * Creates a Fixtures instance
+ */
+export const getFixtures = (base: string): Fixtures => {
+	const baseIsFile = fs.statSync(base).isFile()
+	const baseDir = path.resolve(baseIsFile ? path.dirname(base) : base)
+	const rootDir = findPotentialRootDir() // TODO: option
+	const { temp, build, dispose } = createTempHelpers()
+
+	const findFn = (name: string): string => {
+		const fixturePath = find.up(path.join("fixtures", name), {
+			cwd: baseDir,
+			// oxlint-disable-next-line no-undefined
+			last: rootDir ?? undefined,
+		})
+		if (fixturePath == null) {
+			throw new Error(`Could not find fixture "${name}"`)
+		}
+
+		return fixturePath
+	}
+
+	const copy = (name: string): string => {
+		const fixturePath = findFn(name)
+		const tempDir = temp()
+
+		const targetPath = path.join(tempDir, name)
+		fs.cpSync(fixturePath, targetPath, { recursive: true })
+
+		return targetPath
 	}
 
 	const read = (name: string): Buffer => {

@@ -18,24 +18,25 @@ You can also check out the [tests](./tests) for working, tested examples.
 
 ### Building a temporary file structure
 
+Use `temp()` for an empty directory or `build()` to populate one with files. Neither needs a
+`getFixtures()` instance. The directories are cleaned up on process exit.
+
 ```ts
-import { getFixtures } from "tinyfixturez"
+import { buildTempDir, newTempDir } from "tinyfixturez"
 
-// all temporary directories are cleaned up on process exit
-const fixtures = getFixtures(import.meta.dirname)
-
-const tempDir = fixtures.build({
+const emptyDir = newTempDir()
+const tempDir = buildTempDir({
 	"foo.txt": "hello world",
-	"bar/foo.json": { hello: "world" },
-	"biz/baz/foo.bin": Buffer.from("hello world", "utf8"),
+	"foo.json": { hello: "world" },
+	"foo.bin": Buffer.from("hello world", "utf8"),
 })
 
 console.log(tempDir) // /tmp/tinyfixturez-1234567890abcdef
 
 // Generates these files:
 // /tmp/tinyfixturez-1234567890abcdef/foo.txt
-// /tmp/tinyfixturez-1234567890abcdef/bar/foo.json
-// /tmp/tinyfixturez-1234567890abcdef/biz/baz/foo.bin
+// /tmp/tinyfixturez-1234567890abcdef/foo.json
+// /tmp/tinyfixturez-1234567890abcdef/foo.bin
 ```
 
 ### Loading existing fixtures

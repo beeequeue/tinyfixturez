@@ -5,6 +5,7 @@ export default defineConfig({
 		mockReset: true,
 		clearMocks: true,
 		restoreMocks: true,
+		setupFiles: ["./tests/utils.ts"],
 
 		experimental: {
 			preParse: true,
