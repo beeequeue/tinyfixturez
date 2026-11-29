@@ -1,6 +1,7 @@
 {
-	"$schema": "../node_modules/.pnpm/@changesets+config@4.0.0-next.1/node_modules/@changesets/config/schema.json",
+	"$schema": "../node_modules/.upm/@changesets+config@4.1.0-IXAUsQ1INkmA6WZUEqc1uA/node_modules/@changesets/config/schema.json",
 	"access": "public",
+	"stagedPublishing": true,
 	"changelog": [
 		"@changesets/changelog-github",
 		{
