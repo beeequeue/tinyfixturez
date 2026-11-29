@@ -5,13 +5,18 @@
 	"license": "MIT",
 	"author": "BeeeQueue <adam@haglund.dev>",
 	"repository": "beeequeue/tinyfixturez",
+	"type": "module",
 	"files": [
 		"dist"
 	],
-	"type": "module",
 	"exports": {
 		".": "./dist/index.mjs",
 		"./package.json": "./package.json"
+	},
+	"lint-staged": {
+		"*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,json5,yaml,yml,css,scss,md}": [
+			"oxfmt --write --no-error-on-unmatched-pattern"
+		]
 	},
 	"scripts": {
 		"build": "tsdown",
@@ -23,6 +28,9 @@
 		"lint-staged:setup": "node --run lint-staged:setup:1 && node --run lint-staged:setup:2",
 		"lint-staged:setup:1": "git config set hook.\"lint-staged\".event pre-commit",
 		"lint-staged:setup:2": "git config set hook.\"lint-staged\".command \"node node_modules/lint-staged/bin/lint-staged.js\""
+	},
+	"engines": {
+		"node": ">=22.11"
 	},
 	"dependencies": {
 		"when-exit": "^2.1.5"
@@ -44,14 +52,6 @@
 		"tsdown": "0.23.7",
 		"tsrs": "7.1.0-beta.tsrs5",
 		"vitest": "5.1.2"
-	},
-	"lint-staged": {
-		"*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,json5,yaml,yml,css,scss,md}": [
-			"oxfmt --write --no-error-on-unmatched-pattern"
-		]
-	},
-	"engines": {
-		"node": ">=22.11"
 	},
 	"inlinedDependencies": {
 		"empathic": "2.1.0"
