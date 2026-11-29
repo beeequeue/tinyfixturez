@@ -89,6 +89,17 @@ describe(".build()", () => {
 		expect(readFileSync(path.join(fixturePath, "root.txt"), "utf-8")).toBe("Hello, world!")
 	})
 
+	it("writes files that share a nested parent directory", () => {
+		const fixtures = getFixtures(import.meta.dirname)
+		const fixturePath = fixtures.build({
+			"dir/subdir/one.txt": "one",
+			"dir/subdir/two.txt": "two",
+		})
+
+		expect(readFileSync(path.join(fixturePath, "dir/subdir/one.txt"), "utf-8")).toBe("one")
+		expect(readFileSync(path.join(fixturePath, "dir/subdir/two.txt"), "utf-8")).toBe("two")
+	})
+
 	it("writes json file to the temp directory", () => {
 		const fixtures = getFixtures(import.meta.dirname)
 		const value = { message: "Hello, world!" }

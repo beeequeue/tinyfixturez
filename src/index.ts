@@ -103,6 +103,7 @@ const createTempHelpers = () => {
 					? JSON.stringify(data, null, 2)
 					: data
 
+			fs.mkdirSync(path.dirname(targetPath), { recursive: true })
 			fs.writeFileSync(targetPath, content)
 		}
 		return tempDir
