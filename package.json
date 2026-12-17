@@ -41,7 +41,7 @@
 		"@e18e/eslint-plugin": "0.8.1",
 		"@tsconfig/node22": "22.0.7",
 		"@tsconfig/strictest": "2.0.9",
-		"@types/node": "26.6.11",
+		"@types/node": "26.6.12",
 		"empathic": "2.1.0",
 		"lint-staged": "17.6.3",
 		"oxfmt": "0.80.0",
