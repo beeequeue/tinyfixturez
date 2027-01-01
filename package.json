@@ -50,7 +50,7 @@
 		"pathe": "2.0.3",
 		"publint": "0.3.25",
 		"tsdown": "0.23.7",
-		"tsrs": "7.1.0-beta.tsrs5",
+		"tsrs": "7.1.0",
 		"vitest": "5.1.2"
 	},
 	"inlinedDependencies": {
